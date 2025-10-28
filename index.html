@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Robot Animasi — Demo</title>
+  <style>
+    :root{
+      --bg: #f6fbff;
+      --accent: #0ea5e9;
+      --robot: #0f172a;
+      --metal: #cbd5e1;
+      --glass: #e6f7ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background: linear-gradient(180deg,var(--bg) 0%, #e9f6ff 100%);display:flex;align-items:center;justify-content:center;padding:32px}
+
+    .stage{width:960px;max-width:96vw;background:rgba(255,255,255,0.6);backdrop-filter: blur(6px);border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,0.08);padding:28px;display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:center}
+
+    .canvas{display:flex;align-items:center;justify-content:center;padding:12px}
+    .robot-wrap{width:380px;height:380px;display:flex;align-items:center;justify-content:center;position:relative}
+
+    /* Robot SVG sizing */
+    svg{width:320px;height:320px}
+
+    /* Animations */
+    @keyframes antenna-sway{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
+    @keyframes eye-blink{0%,10%,100%{transform:scaleY(1)}50%{transform:scaleY(0.05)}}
+    @keyframes body-breathe{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    @keyframes arm-wave{0%{transform:rotate(0deg)}50%{transform:rotate(-18deg)}100%{transform:rotate(0deg)}}
+    @keyframes wheel-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+    .robot-body{transform-origin:50% 50%;animation:body-breathe 3s ease-in-out infinite}
+    .antenna{transform-origin:12px 12px;animation:antenna-sway 2s ease-in-out infinite}
+    .eye{transform-origin: center;animation:eye-blink 5s linear infinite}
+    .arm.left{transform-origin:52px 148px}
+    .arm.right{transform-origin:268px 148px}
+    .arm.left .arm-lower{animation:arm-wave 2.2s ease-in-out infinite}
+    .arm.right .arm-lower{animation:arm-wave 2.2s ease-in-out infinite;animation-delay:0.25s}
+    .wheel{animation:wheel-spin 1.6s linear infinite}
+
+    /* Controls panel */
+    .panel{padding:18px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#f3fbff);box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    .panel h3{margin:0 0 10px;font-size:18px;color:var(--robot)}
+    .controls{display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600}
+    .btn.secondary{background:#e6f7ff;color:var(--accent);border:1px solid rgba(14,165,233,0.12)}
+    .color-swatch{width:34px;height:34px;border-radius:8px;border:2px solid rgba(0,0,0,0.06);cursor:pointer}
+    .label{font-size:13px;color:#334155}
+
+    footer{grid-column:1/-1;margin-top:12px;text-align:center;color:#6b7280;font-size:13px}
+
+    /* small screens */
+    @media (max-width:880px){.stage{grid-template-columns:1fr;gap:12px}}
+  </style>
+</head>
+<body>
+  <div class="stage" role="main">
+    <div class="canvas">
+      <div class="robot-wrap" aria-hidden="false">
+        <!-- SVG robot: scalable, grouped for animation targeting -->
+        <svg viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animasi robot">
+          <defs>
+            <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#e8f9ff"/><stop offset="1" stop-color="#d7f3ff"/></linearGradient>
+            <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0b1220" flood-opacity="0.07" />
+            </filter>
+          </defs>
+
+          <!-- shadow under robot -->
+          <ellipse cx="190" cy="320" rx="90" ry="18" fill="#cbd5e1" opacity="0.08"/>
+
+          <!-- body group -->
+          <g class="robot-body" filter="url(#shadow)">
+            <!-- torso -->
+            <rect x="76" y="96" width="228" height="188" rx="24" fill="var(--metal)"/>
+
+            <!-- chest glass -->
+            <rect x="128" y="136" width="124" height="112" rx="12" fill="url(#glass)" stroke="#c7eaf9" stroke-width="2"/>
+
+            <!-- head -->
+            <g class="head">
+              <rect x="110" y="18" width="160" height="86" rx="18" fill="var(--metal)"/>
+
+              <!-- antenna -->
+              <g class="antenna" transform="translate(190,18)">
+                <line x1="0" y1="0" x2="0" y2="-34" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="0" cy="-42" r="8" fill="var(--accent)"/>
+              </g>
+
+              <!-- eyes -->
+              <g transform="translate(150,46)">
+                <rect x="-30" y="-8" width="24" height="16" rx="6" fill="#0f172a"/>
+                <rect x="6" y="-8" width="24" height="16" rx="6" fill="#0f172a"/>
+
+                <!-- pupil / glass eyeballs that blink -->
+                <g class="eye" transform="translate(-18,0)">
+                  <circle cx="12" cy="0" r="6" fill="white"/>
+                </g>
+                <g class="eye" transform="translate(18,0)">
+                  <circle cx="12" cy="0" r="6" fill="white"/>
+                </g>
+              </g>
+
+              <!-- mouth -->
+              <rect x="150" y="76" width="60" height="8" rx="4" fill="#0f172a" opacity="0.9"/>
+            </g>
+
+            <!-- arms -->
+            <g class="arm left" transform="translate(0,0)">
+              <rect x="36" y="144" width="28" height="88" rx="10" fill="#94a3b8" />
+              <g class="arm-lower" transform="translate(0,68)">
+                <rect x="36" y="212" width="22" height="60" rx="10" fill="#94a3b8"/>
+                <circle cx="47" cy="272" r="12" fill="#0f172a"/>
+              </g>
+            </g>
+
+            <g class="arm right" transform="translate(0,0)">
+              <rect x="316" y="144" width="28" height="88" rx="10" fill="#94a3b8" />
+              <g class="arm-lower" transform="translate(0,68)">
+                <rect x="322" y="212" width="22" height="60" rx="10" fill="#94a3b8"/>
+                <circle cx="333" cy="272" r="12" fill="#0f172a"/>
+              </g>
+            </g>
+
+            <!-- wheels / feet -->
+            <g transform="translate(140,280)">
+              <g class="wheel" transform="translate(-48,0)">
+                <circle cx="48" cy="20" r="20" fill="#0f172a"/>
+                <circle cx="48" cy="20" r="8" fill="#cbd5e1"/>
+              </g>
+              <g class="wheel" transform="translate(48,0)">
+                <circle cx="48" cy="20" r="20" fill="#0f172a"/>
+                <circle cx="48" cy="20" r="8" fill="#cbd5e1"/>
+              </g>
+            </g>
+
+            <!-- small LEDs -->
+            <g>
+              <circle cx="180" cy="186" r="6" fill="#06b6d4"/>
+              <circle cx="210" cy="186" r="6" fill="#34d399"/>
+              <circle cx="240" cy="186" r="6" fill="#f59e0b"/>
+            </g>
+
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Kontrol robot">
+      <h3>Kontrol & Pengaturan</h3>
+      <div class="controls">
+        <div class="row">
+          <button class="btn" id="waveBtn">Lambaikan Tangan</button>
+          <button class="btn secondary" id="toggleAnim">Jeda/Putar</button>
+        </div>
+
+        <div>
+          <div class="label">Warna utama robot</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="color-swatch" style="background:#0f172a" data-color="#0f172a" title="Gelap"></div>
+            <div class="color-swatch" style="background:#334155" data-color="#334155" title="Slate"></div>
+            <div class="color-swatch" style="background:#0ea5e9" data-color="#0ea5e9" title="Cyan"></div>
+            <div class="color-swatch" style="background:#0ea57a" data-color="#0ea57a" title="Green"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="label">Kecepatan napas</div>
+          <input id="speedRange" type="range" min="0.5" max="3" step="0.1" value="1" style="width:100%" />
+        </div>
+
+        <div>
+          <div class="label">Interaksi</div>
+          <div class="row">
+            <button class="btn secondary" id="talkBtn">Sapa</button>
+            <button class="btn secondary" id="danceBtn">Dance</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <footer>Demo robot animasi — klik "Lambaikan Tangan" atau ganti warna. Dibuat dengan SVG + CSS + JS.</footer>
+  </div>
+
+  <script>
+    // Small interactive logic
+    const stage = document.documentElement;
+    const root = document.documentElement.style;
+    const robotBody = document.querySelector('.robot-body');
+    const waveBtn = document.getElementById('waveBtn');
+    const toggleAnim = document.getElementById('toggleAnim');
+    const speedRange = document.getElementById('speedRange');
+    const colorSwatches = document.querySelectorAll('.color-swatch');
+    const talkBtn = document.getElementById('talkBtn');
+    const danceBtn = document.getElementById('danceBtn');
+
+    let isPaused = false;
+
+    // Wave animation trigger: briefly add a transform to arm-lower
+    waveBtn.addEventListener('click', ()=>{
+      const lowers = document.querySelectorAll('.arm-lower');
+      lowers.forEach((g,i)=>{
+        g.style.transition = 'transform 0.45s ease-out';
+        g.style.transform = 'translateY(10px) rotate(-24deg)';
+        setTimeout(()=>{g.style.transform='translateY(0) rotate(0)';},600);
+      });
+    });
+
+    toggleAnim.addEventListener('click', ()=>{
+      isPaused = !isPaused;
+      document.querySelectorAll('.robot-body, .antenna, .eye, .arm-lower, .wheel').forEach(el=>{
+        el.style.animationPlayState = isPaused ? 'paused' : 'running';
+      });
+      toggleAnim.textContent = isPaused ? 'Lanjutkan' : 'Jeda/Putar';
+    });
+
+    speedRange.addEventListener('input', (e)=>{
+      const speed = parseFloat(e.target.value);
+      // adjust a couple of animation durations by scaling
+      document.querySelectorAll('.antenna').forEach(el=>el.style.animationDuration = (2/speed)+'s');
+      document.querySelectorAll('.eye').forEach(el=>el.style.animationDuration = (5/speed)+'s');
+      document.querySelectorAll('.robot-body').forEach(el=>el.style.animationDuration = (3/speed)+'s');
+      document.querySelectorAll('.arm-lower').forEach(el=>el.style.animationDuration = (2.2/speed)+'s');
+      document.querySelectorAll('.wheel').forEach(el=>el.style.animationDuration = (1.6/speed)+'s');
+    });
+
+    colorSwatches.forEach(s => s.addEventListener('click', ()=>{
+      const c = s.getAttribute('data-color');
+      // change the CSS variable for robot color
+      document.documentElement.style.setProperty('--robot', c);
+      // also update metal slightly with mix (simple approach)
+      document.documentElement.style.setProperty('--metal', shadeColor(c, 0.28));
+    }));
+
+    talkBtn.addEventListener('click', ()=>{
+      // simple speech bubble effect using alert-like small text overlay
+      const bubble = document.createElement('div');
+      bubble.textContent = 'Halo 👋 Saya Robot!';
+      Object.assign(bubble.style,{position:'absolute',left:'32px',top:'8px',padding:'8px 12px',background:'#0f172a',color:'white',borderRadius:'8px',fontWeight:600,boxShadow:'0 6px 20px rgba(2,6,23,0.12)'});
+      document.querySelector('.robot-wrap').appendChild(bubble);
+      setTimeout(()=>bubble.remove(),1600);
+    });
+
+    danceBtn.addEventListener('click', ()=>{
+      const body = document.querySelector('.robot-body');
+      body.style.transition = 'transform 0.9s ease-in-out';
+      body.style.transform = 'translateY(-20px) rotate(-8deg)';
+      setTimeout(()=>{body.style.transform='translateY(0) rotate(0)';},900);
+    });
+
+    // helper: simple color shade function
+    function shadeColor(hex, percent) {
+      // hex to rgb
+      hex = hex.replace('#','');
+      const r = parseInt(hex.substring(0,2),16);
+      const g = parseInt(hex.substring(2,4),16);
+      const b = parseInt(hex.substring(4,6),16);
+      const newR = Math.round(r + (255 - r) * percent);
+      const newG = Math.round(g + (255 - g) * percent);
+      const newB = Math.round(b + (255 - b) * percent);
+      return '#'+((1<<24)+(newR<<16)+(newG<<8)+newB).toString(16).slice(1);
+    }
+
+    // Accessibility: allow keyboard to trigger wave (space on wave button)
+    waveBtn.addEventListener('keydown', (e)=>{ if(e.code==='Space') e.preventDefault(); });
+
+  </script>
+</body>
+</html>
